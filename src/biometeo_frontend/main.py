@@ -4,6 +4,8 @@ import io
 import sys
 import traceback
 import json
+import queue
+import threading
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional
 
@@ -11,7 +13,7 @@ import pandas as pd
 
 # UI libs
 import customtkinter as ctk
-from tkinter import PhotoImage, ttk, filedialog, messagebox
+from tkinter import Menu, PhotoImage, ttk, filedialog, messagebox
 
 # Drag and drop support
 try:
@@ -21,8 +23,10 @@ except Exception:  # pragma: no cover - optional at runtime
     TkinterDnD = None
 
 # biometeo functions
+from biometeo_frontend import updater
+
 try:
-    import biometeo as bm
+    bm = updater.load_biometeo()
 except Exception as e:
     bm = None
     bm_import_error = e
@@ -339,6 +343,8 @@ class App:
     def __init__(self, root):
         self.root = root
         self.root.title(APP_TITLE)
+        self._build_menu()
+        self._update_busy = False
         ctk.set_appearance_mode("System")
         ctk.set_default_color_theme("blue")
 
@@ -542,6 +548,87 @@ class App:
 
         if bm_import_error is not None:
             messagebox.showerror("Import error", f"Failed to import biometeo: {bm_import_error}")
+
+    # ------- biometeo updates -------
+    def _build_menu(self):
+        menubar = Menu(self.root)
+        # name="help" lets macOS merge this into its standard Help menu.
+        help_menu = Menu(menubar, name="help", tearoff=False)
+        help_menu.add_command(label="Check for updates", command=self.check_for_updates)
+        menubar.add_cascade(label="Help", menu=help_menu)
+        self.root.configure(menu=menubar)
+
+    def _run_in_background(self, task: Callable, on_done: Callable):
+        """Run task off the UI thread, then call on_done(result, error) on it."""
+        results: queue.Queue = queue.Queue()
+
+        def worker():
+            try:
+                results.put((task(), None))
+            except Exception as e:
+                results.put((None, e))
+
+        def poll():
+            try:
+                result, error = results.get_nowait()
+            except queue.Empty:
+                self.root.after(100, poll)
+                return
+            on_done(result, error)
+
+        threading.Thread(target=worker, daemon=True).start()
+        self.root.after(100, poll)
+
+    def check_for_updates(self, manual: bool = True):
+        """The automatic check at startup stays silent unless there is an update."""
+        if self._update_busy:
+            return
+        self._update_busy = True
+        if manual:
+            self.set_status("Checking for updates…")
+        self._run_in_background(
+            updater.check_for_update,
+            lambda status, error: self._on_update_checked(status, error, manual),
+        )
+
+    def _on_update_checked(self, status, error, manual: bool):
+        self._update_busy = False
+        if error is not None:
+            if manual:
+                self.set_status("Update check failed")
+                messagebox.showerror("Check for updates", str(error))
+            return
+        release = status.available
+        if release is None:
+            if manual:
+                self.set_status("Ready")
+                messagebox.showinfo("Check for updates", status.describe())
+            return
+        if not messagebox.askyesno(
+            "Update available",
+            f"biometeo {release.version} is available (you are using {status.current}).\n\n"
+            "Download and install it now?",
+        ):
+            self.set_status("Update skipped")
+            return
+        self._update_busy = True
+        self.set_status(f"Downloading biometeo {release.version}…")
+        self._run_in_background(
+            lambda: updater.install(release),
+            lambda _path, error: self._on_update_installed(release, error),
+        )
+
+    def _on_update_installed(self, release, error):
+        self._update_busy = False
+        if error is not None:
+            self.set_status("Update failed")
+            messagebox.showerror("Update failed", str(error))
+            return
+        self.set_status(f"biometeo {release.version} installed; restart to use it")
+        messagebox.showinfo(
+            "Update installed",
+            f"biometeo {release.version} has been installed. Restart the app to use it.",
+        )
 
     # ------- Fisheye SVF helper embedded in the Tmrt page -------
     def _ensure_fisheye_view(self):
@@ -1383,6 +1470,9 @@ def main():
             app.main_paned.sashpos(0, int(total_h * 0.72))
     except Exception:
         pass
+    if updater.load_warning:
+        messagebox.showwarning("biometeo update", updater.load_warning)
+    root.after(1000, lambda: app.check_for_updates(manual=False))
     root.mainloop()
 
 

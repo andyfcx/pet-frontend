@@ -53,6 +53,13 @@ When `Tmrt_calc` is selected, a collapsible **Fisheye Photo → Sky View Factor*
 7. To remove the photo-derived values, click **Clear Photo Values** next to the `OmegaF` field. This clears `OmegaF` and resets `Is_Shaded` to false.
 8. **Export Shading Intervals CSV** / **Export Timeline Image** save the shading analysis to a file.
 
+## Updating biometeo
+
+- At startup the app checks whether a newer version of the `biometeo` package is available and asks whether to install it.
+- To check manually, choose `Help > Check for updates` (GUI), or press `F5` or pick "Check for updates" from the command palette (`Ctrl+P`) in the TUI.
+- Restart the app after installing. Only releases that run on your computer are offered.
+- Downloads are kept in your user data folder; if one fails to load, the built-in version is used instead.
+
 ## Tips
 
 - Switching away from `Tmrt_calc` and back preserves the last fisheye result and reapplies both `OmegaF` and the time-matched `Is_Shaded` value.

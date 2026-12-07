@@ -5,8 +5,10 @@ description = "A friendly UI app designed for biometeo, shows function documenta
 readme = "README.md"
 requires-python = ">=3.13,<3.14"
 dependencies = [
-    "biometeo==0.5.2",
+    "biometeo>=0.5.2",
+    "certifi>=2024.2.2",
     "customtkinter>=5.2.2",
+    "packaging>=24.0",
     "pandas>=2.3.3",
     "textual>=8.2.8",
     "textual-fspicker>=1.0.1",
@@ -28,3 +30,12 @@ packages = ["src/biometeo_frontend"]
 
 [tool.hatch.build.targets.sdist]
 include = ["src/biometeo_frontend/**", "README.md", "pyproject.toml"]
+
+[tool.uv]
+# Not every biometeo release ships wheels for every platform; make `uv lock`
+# only pick versions that can be installed on all the platforms we build for.
+required-environments = [
+    "sys_platform == 'darwin' and platform_machine == 'arm64'",
+    "sys_platform == 'darwin' and platform_machine == 'x86_64'",
+    "sys_platform == 'win32' and platform_machine == 'AMD64'",
+]

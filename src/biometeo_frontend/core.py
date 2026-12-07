@@ -9,8 +9,10 @@ from typing import Any, Callable, Dict, List, Optional, Tuple
 
 import pandas as pd
 
+from biometeo_frontend import updater
+
 try:
-    import biometeo as bm
+    bm = updater.load_biometeo()
 except Exception as e:  # pragma: no cover - optional at runtime
     bm = None
     bm_import_error = e

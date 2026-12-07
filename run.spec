@@ -3,7 +3,7 @@
 import os
 from pathlib import Path
 
-from PyInstaller.utils.hooks import collect_data_files, collect_dynamic_libs, collect_submodules
+from PyInstaller.utils.hooks import collect_data_files, collect_dynamic_libs, collect_submodules, copy_metadata
 
 
 ROOT = Path.cwd()
@@ -13,6 +13,8 @@ APP_VERSION = os.environ.get("APP_VERSION", "0.2.1")
 
 datas = collect_data_files("customtkinter")
 datas += collect_data_files("tkinterdnd2")
+# The updater reads the versions of biometeo and its dependencies at runtime.
+datas += copy_metadata("biometeo", recursive=True)
 datas += [
     (
         str(SRC / "biometeo_frontend" / "assets" / "icon.png"),

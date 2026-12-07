@@ -15,6 +15,9 @@ A friendly UI app designed for biometeo, shows function documentation, default v
 5. You can export the result in csv/json format, to file or clipboard.
 6. Clear the tabular view
 
+## Updating biometeo
+The app checks PyPI for a newer `biometeo` at startup and asks before installing it. You can also check manually: `Help > Check for updates` in the GUI, or `F5` / the command palette (`Ctrl+P`) in the TUI. Restart the app to use a newly installed version.
+
 ## macOS DMG build
 This project now targets Python `3.13` for macOS release builds.
 

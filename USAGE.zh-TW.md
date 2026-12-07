@@ -53,6 +53,13 @@ biometeo-front
 7. 想移除照片產生的數值，點擊 `OmegaF` 欄位旁的 **Clear Photo Values**；這會清空 `OmegaF` 並將 `Is_Shaded` 重設為 false。
 8. **Export Shading Intervals CSV** / **Export Timeline Image** 可以把遮蔭分析結果匯出成檔案。
 
+## 更新 biometeo
+
+- 程式啟動時會自動檢查 `biometeo` 套件是否有新版，並詢問是否安裝。
+- 手動檢查：GUI 選擇 `Help > Check for updates`；TUI 按 `F5`，或從指令面板（`Ctrl+P`）選擇 "Check for updates"。
+- 安裝後需重新啟動程式。只會提供可在您電腦上執行的版本。
+- 下載的版本存放於使用者資料夾；若無法載入，會改用內建版本。
+
 ## 小提醒
 
 - 切換到其他函式再切回 `Tmrt_calc`，先前的魚眼分析結果會保留，並重新套用 `OmegaF` 與符合當前時間的 `Is_Shaded`。
